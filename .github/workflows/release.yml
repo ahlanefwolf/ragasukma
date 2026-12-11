@@ -27,12 +27,12 @@ jobs:
             os_name: "linux"
 
           # ------------------------------------------------------------------
-          # Windows (x86_64 NSIS Installer / .exe)
+          # Windows (x86_64 NSIS Installer / .exe) - Temporarily disabled
           # ------------------------------------------------------------------
-          - platform: "windows-latest"
-            target: "x86_64-pc-windows-msvc"
-            package_format: "nsis"
-            os_name: "windows"
+          # - platform: "windows-latest"
+          #   target: "x86_64-pc-windows-msvc"
+          #   package_format: "nsis"
+          #   os_name: "windows"
 
           # ------------------------------------------------------------------
           # macOS (Apple Silicon / aarch64 DMG) - Temporarily disabled
@@ -188,11 +188,24 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then
             export NO_STRIP=true
+            if ! cargo packager \
+              --release \
+              --target ${{ matrix.target }} \
+              --formats ${{ matrix.package_format }}; then
+              # appimagetool >= 2026-11 rejects AppRun with mode 0744; fix cached AppRun-x86_64 and retry
+              chmod -R a+rX "$HOME/.cache/.cargo-packager/AppImage" || true
+              chmod a+rx "$HOME/.cache/.cargo-packager/AppImage/AppRun-x86_64" || true
+              cargo packager \
+                --release \
+                --target ${{ matrix.target }} \
+                --formats ${{ matrix.package_format }}
+            fi
+          else
+            cargo packager \
+              --release \
+              --target ${{ matrix.target }} \
+              --formats ${{ matrix.package_format }}
           fi
-          cargo packager \
-            --release \
-            --target ${{ matrix.target }} \
-            --formats ${{ matrix.package_format }}
 
       # ======================================================================
       # LIST OUTPUT (DEBUG)
