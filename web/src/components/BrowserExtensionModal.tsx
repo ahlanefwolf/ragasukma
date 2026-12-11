@@ -1,6 +1,6 @@
 import { Component, createSignal, createEffect, Show } from 'solid-js';
 import { X, Globe, Check, Puzzle, ExternalLink, Folder } from 'lucide-solid';
-import { api } from '../api';
+import { api, agentService } from '../api';
 
 interface BrowserExtensionModalProps {
   isOpen: boolean;
@@ -11,10 +11,14 @@ interface BrowserExtensionModalProps {
 export const BrowserExtensionModal: Component<BrowserExtensionModalProps> = (props) => {
   const [copiedType, setCopiedType] = createSignal<'zip' | null>(null);
   const [zipPath, setZipPath] = createSignal<string>('assets/ragasukma-companion.zip');
+  const [folderPath, setFolderPath] = createSignal<string>('');
 
   createEffect(() => {
     if (props.isOpen) {
       api.getExtensionPath().then((data) => {
+        if (data?.folder) {
+          setFolderPath(data.folder);
+        }
         if (data?.zip) {
           setZipPath(data.zip);
         } else if (data?.folder) {
@@ -34,11 +38,23 @@ export const BrowserExtensionModal: Component<BrowserExtensionModalProps> = (pro
   const openFileManager = async () => {
     props.showToast('Opening assets folder in File Manager...');
     try {
-      const ok = await api.runSkill('internal:open_extension_installer');
-      if (!ok) {
-        await api.runSkill('browser:open_ext_folder');
+      let target = folderPath();
+      if (!target) {
+        const data = await api.getExtensionPath();
+        target = data?.folder || '';
+        if (target) setFolderPath(target);
       }
-    } catch {}
+      if (!target) {
+        props.showToast('Extension folder path is unavailable.');
+        return;
+      }
+      const res = await agentService.openInFileManager(target);
+      if (!res.ok) {
+        props.showToast(res.error || 'Failed to open assets folder.');
+      }
+    } catch {
+      props.showToast('Failed to open assets folder.');
+    }
   };
 
   return (

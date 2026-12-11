@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [v0.6.0] - 2026-12-11
+
+### ⚡ Token Efficiency & Prompt Cache Optimization (`ragasukma-core`)
+- **Real provider token & cache metrics (`V1Usage`)**: Captured actual `input_tokens`, `cache_read_tokens`, `cache_creation_tokens`, and `output_tokens` from Claude, Codex, Antigravity/Gemini, and OpenAI-compatible Custom SSE streams, persisting real `cache_hit_rate_pct` to `usage_records`.
+- **Prefix-stable append-only history & epoch compaction**: Replaced per-iteration rolling message mutation with watermark-based epoch compaction (`MAX_HISTORY_MESSAGES = 80`), cached `@file` tag expansions per `(session_id, message_id)`, and appended directives as trailing user messages so provider KV prompt caches stay warm across turns.
+- **Split static vs. dynamic system prompt**: Separated cache-stable static instructions from per-turn goal/evidence context (`build_split_system_prompt`), giving Anthropic independent `cache_control` breakpoints and preserving prefix stability across Codex, Antigravity, and Custom adapters.
+- **Safe tool batching & atomic multi-edit**: Enabled sequential batching of up to 6 distinct tool calls per model response (`select_turn_tool_calls`) with mid-batch short-circuiting on mutating failures, and added atomic `edits: [{ old_text, new_text }]` multi-hunk support to `workspace_edit_file`.
+- **Consolidated MCP schema & prompt cleanup**: Unified 5 verbose MCP meta-tools into `mcp_manage` (`list | activate | deactivate | register | remove`, keeping legacy names compatible) and aligned diagnostic repair instructions with `workspace_edit_file`.
+
+### 🎨 TUI & Web Dashboard Fixes (`ragasukma-tui`, `ragasukma/web`)
+- **TUI (`ragasukma-tui`)**: Added `mcp_manage` / `mcp_updated` sync handling in `core_bridge` and removed redundant clones flagged by strict `clippy`.
+- **Web Dashboard (`ragasukma/web`)**: Fixed `BrowserExtensionModal` to open the extension folder via `agentService.openInFileManager` and removed unused exports (`getLatestChangelogEntry`, `SkillItem`).
+
 ## [v0.5.3] - 2026-11-27
 
 ### ✨ New Features

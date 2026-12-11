@@ -66,8 +66,3 @@ export function getChangelogEntry(version: string): ChangelogEntry | undefined {
   if (!needle) return undefined;
   return CHANGELOG_ENTRIES.find((e) => e.version === needle);
 }
-
-/** The most recent release recorded in the changelog, if any. */
-export function getLatestChangelogEntry(): ChangelogEntry | undefined {
-  return CHANGELOG_ENTRIES[0];
-}

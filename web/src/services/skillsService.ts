@@ -1,11 +1,5 @@
 import { API_BASE, fetchWithTimeout } from './base';
 
-export interface SkillItem {
-  name: string;
-  description: string;
-  command: string;
-}
-
 export interface InstalledApp {
   name: string;
   exec: string;
